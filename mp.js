@@ -144,10 +144,16 @@ function initDOM() {
     inp.addEventListener('keypress', (e) => e.stopPropagation());
   }
   try { const saved = localStorage.getItem('umbra-mp-name'); if (saved) $('mpName').value = saved; } catch {}
-  $('mpCreate').addEventListener('click', () => { showErr(''); send({ t: 'create', name: readName() }); });
+  const requireServer = () => {
+    if (NET.ws && NET.ws.readyState === 1) return true;
+    showErr(NET.ws ? 'Соединение с сервером ещё не готово — подождите секунду и нажмите ещё раз.' : NO_SERVER_MSG);
+    return false;
+  };
+  $('mpCreate').addEventListener('click', () => { if (!requireServer()) return; showErr(''); send({ t: 'create', name: readName() }); });
   $('mpJoin').addEventListener('click', () => {
     const code = ($('mpCode').value || '').trim().toUpperCase();
     if (code.length < 4) { showErr('Введите 4-символьный код комнаты.'); return; }
+    if (!requireServer()) return;
     showErr(''); send({ t: 'join', code, name: readName() });
   });
   $('mpReady').addEventListener('click', () => {
